@@ -339,13 +339,13 @@ with st.expander("⚠️ Annahmen, Grenzen und bekannte Probleme"):
         """
 **Annahmen**
 - Die Verweilzeit ist lognormal (Median 4 Tage, σ = 0,9); die Daten sind erfunden, kein Echtdatenbezug.
-- Die Zensierung ist unabhängig vom Ereignis (siehe oben); die Verweilzeiten sind stetig verteilt, Gleichstände zwischen Abholungen treten praktisch nicht auf (bei der festen Frist stehen alle Zensierten genau bei der Frist).
+- Die Zensierung ist unabhängig vom Ereignis (siehe oben); die Verweilzeiten sind stetig verteilt, Gleichstände (Ties) zwischen Abholungen treten praktisch nicht auf (bei der festen Frist stehen alle Zensierten genau bei der Frist).
 - Beim Fenster kommen die Container gleichverteilt in den ersten W Tagen an.
 
 **Grenzen**
 - Eine Verteilungsfamilie, zwei Zensierungsarten, jeweils unabhängig. Kein Typ II (Stopp nach r Abholungen), keine Zensierung von links, keine Intervalle.
 - Die Bänder sind punktweise (nicht als Streifen über die ganze Kurve) und nur an den angegebenen Zellen gemessen.
-- Der Kaplan–Meier-Code ist selbst geschrieben und gegen eine exakte Bruchrechnung und ein Umverteilungsverfahren geprüft, nicht gegen ein Fremdpaket (`lifelines` ist nicht Teil des Test-Setups).
+- Der Kaplan–Meier-Code ist selbst geschrieben und gegen eine exakte Bruchrechnung und einen Redistribute-to-the-right-Algorithmus geprüft, nicht gegen ein Fremdpaket (`lifelines` ist nicht Teil des Test-Setups).
 
 **Bekannte Probleme und Unsicherheiten**
 - Die Läufe über 30 feste Zufalls-Seeds zeigen eine Spanne, keine Konfidenzgrenzen; die eingefrorene Messung nennt den Standardfehler des Mittels.
@@ -390,7 +390,7 @@ der Anteil, der länger als $t$ Tage bleibt, und daraus der Median.
 | $z$ | Normalquantil, $z = 1{,}96$ für das nominale Niveau 95 % |
 | $\tau$ | Obergrenze der mittleren Lebenszeit |
 
-**Schätzer (Produkt-Grenzwert).**
+**Kaplan–Meier-Schätzer (auch Product-Limit-Schätzer genannt).**
 
 $$\hat S(t) = \prod_{t_j \le t} \left(1 - \frac{d_j}{n_j}\right)$$
 
@@ -410,7 +410,7 @@ $$\hat S(t) \pm z \, \hat S(t) \sqrt{\textstyle\sum_{t_j \le t} \frac{d_j}{n_j (
 
 $$\hat S(t)^{\exp(\pm z\,\hat\sigma_{LL}(t))}$$
 
-**Mittlere Lebenszeit bis $\tau$** (Fläche unter der Treppe; $\tau$ höchstens die größte Beobachtungszeit):
+**Mittlere Lebenszeit (Restricted Mean Survival Time, RMST) bis $\tau$** (Fläche unter der Treppenfunktion; $\tau$ höchstens die größte Beobachtungszeit):
 
 $$\hat\mu(\tau) = \int_0^{\tau} \hat S(t)\, dt$$
 
