@@ -1,7 +1,7 @@
 """Orakel-Tests: Kaplan–Meier, Greenwood-Varianz, mittlere Lebenszeit und die Wahrheit der Welt gegen UNABHÄNGIGE Rechenwege (ORACLE-PLAYBOOK §2, DEMO-PLAYBOOK §12).
 
 Unabhängig heißt: kein Aufruf von kpm_core im Orakel-Zweig.
-* Kaplan–Meier gegen das Umverteilungsverfahren nach rechts (Efron 1967), in exakten Brüchen: jede Zensierung gibt ihre Masse zu gleichen Teilen an alle späteren Beobachtungen ab.
+* Kaplan–Meier gegen das Umverteilungsverfahren nach rechts (Efron 1967, zitiert nach L. Tian, STAT331 Unit 3), in exakten Brüchen: jede Zensierung gibt ihre Masse zu gleichen Teilen an alle späteren Beobachtungen ab.
   Das ist ein anderer Rechenweg als das Produkt der Faktoren (n − d)/n.
 * Ohne Zensierung gegen die Aufzählung: Anteil der Zeiten, die länger sind als t.
 * Greenwood-Standardfehler gegen eine Bootstrap-Schätzung (numpy-Zufall, anderer Strom als SplitMix64), Band-Formeln gegen eine Handrechnung in Brüchen und Logarithmen.

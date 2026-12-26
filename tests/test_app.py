@@ -99,3 +99,9 @@ def test_stichprobe_ohne_abholung_zeigt_meldung_und_keinen_traceback():
     at.sidebar.slider(key="window_slider").set_value(2)
     at.sidebar.slider(key="n_slider").set_value(20).run(timeout=TIMEOUT)
     assert not at.exception, [str(e) for e in at.exception]
+
+
+def test_lesehilfe_steht_genau_einmal():
+    at = _fresh_app()
+    texte = [m.value for m in at.markdown]
+    assert sum(t.count("**Lesehilfe.**") for t in texte) == 1

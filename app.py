@@ -69,7 +69,7 @@ Die Demo zeigt, wie man Verweilzeiten liest, wenn die Beobachtung endet, bevor a
 
 Zwei naheliegende Rechnungen schätzen die Verweilzeit zu kurz: das **Mittel aller beobachteten Zeiten**, das jeden noch stehenden Container als abgeholt behandelt, und die Rechnung **nur mit den Abgeholten**, die gerade die langen Fälle weglässt. **Kaplan–Meier** zählt jeden Container, solange er beobachtet wird, und liest daraus eine Kurve: den Anteil, der nach einer bestimmten Zeit noch da ist.
 
-Das setzt voraus, dass das Ende der Beobachtung nichts über den Container verrät, was das Verfahren nicht prüft. Endet die Beobachtung zu früh, sinkt die Kurve nie auf die Hälfte, und es gibt keinen Median.
+Das setzt voraus, dass das Ende der Beobachtung nichts über den Container verrät; ob das zutrifft, prüft das Verfahren nicht. Endet die Beobachtung früh, kann es sein, dass die Kurve die Hälfte nicht erreicht; dann gibt es keinen Median.
 
 [Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/kaplan-meier-erklaert.html)
         """
@@ -88,8 +88,8 @@ with st.expander("So funktioniert Kaplan–Meier", expanded=True):
     )
 
 st.info(
-    "**Annahme in dieser Demo: Die Zensierung ist unabhängig vom Ereignis.** Ob ein Container beim Ende noch da ist, hängt hier nur davon ab, wann er ankam (Fenster) bzw. von der festen Frist, "
-    "nicht davon, wie bald er abgeholt worden wäre. Das gilt, weil die Daten so gebaut sind; in echten Daten ist es eine Annahme, die Kaplan–Meier nicht prüft."
+    "**Annahme in dieser Demo: Die Zensierung ist unabhängig vom Ereignis.** Wie lange ein Container höchstens beobachtet wird, hängt hier nur davon ab, wann er ankam (Fenster), bzw. ist die feste Frist, "
+    "nicht davon, wie bald er abgeholt worden wäre; ob er beim Ende noch da ist, hängt zusätzlich von seiner Verweilzeit ab. Das gilt, weil die Daten so gebaut sind; in echten Daten ist es eine Annahme, die Kaplan–Meier nicht prüft."
 )
 
 st.caption("🔗 Die Adresszeile oben spiegelt Ihre aktuelle Konfiguration wider – einfach kopieren, um ein Szenario zu teilen.")
@@ -104,7 +104,8 @@ with st.sidebar:
     kind = st.selectbox(
         "Zensierungsart", C.KINDS, key="kind_select",
         help="Beobachtungsfenster: Die Container kommen nacheinander in den ersten W Tagen an, die Beobachtung endet für alle am Tag W; wer spät ankam, wurde nur kurz beobachtet. "
-             "Feste Frist: jeder Container wird genau W Tage nach seiner Ankunft beobachtet. Beide Arten sind Typ I (das Ende der Beobachtung ist vorab festgelegt, nicht von der Zahl der Abholungen abhängig).",
+             "Feste Frist: jeder Container wird genau W Tage nach seiner Ankunft beobachtet (Zensierung vom Typ I). Beim Fenster ist die Beobachtungsdauer wegen der zufälligen Ankunft selbst zufällig "
+             "(zufällige Zensierung). In beiden Fällen hängt sie nicht von der Zahl der Abholungen ab.",
     )
     window = st.slider("Länge des Fensters bzw. der Frist (Tage)", *bounds("window_slider"), key="window_slider",
                        help="Fenster: Ankünfte gleichverteilt in den ersten W Tagen, Ende am Tag W. Feste Frist: jeder Container wird W Tage beobachtet.")
@@ -377,19 +378,6 @@ with st.expander("📐 Mathematische Formulierung"):
     # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
-**Lesehilfe.** Gegeben ist für jeden von $n$ Containern eine Beobachtungszeit $T_i$ und ein Kennzeichen $\delta_i$ (1: Abholung gesehen, 0: beim Ende noch da). Gesucht ist die Überlebensfunktion $S(t)$,
-der Anteil, der länger als $t$ Tage bleibt, und daraus der Median.
-
-| Symbol | Bedeutung |
-|---|---|
-| $T_i$, $\delta_i$ | Beobachtungszeit und Kennzeichen (1 = Ereignis, 0 = zensiert) von Container $i$ |
-| $t_1 < \dots < t_m$ | die verschiedenen Zeiten mit mindestens einem Ereignis |
-| $n_j$ | Zahl der Container im Risiko bei $t_j$: $n_j = \#\{i : T_i \ge t_j\}$ |
-| $d_j$ | Zahl der Ereignisse bei $t_j$ |
-| $\hat S(t)$ | Kaplan–Meier-Schätzung von $S(t)$ |
-| $z$ | Normalquantil, $z = 1{,}96$ für das nominale Niveau 95 % |
-| $\tau$ | Obergrenze der mittleren Lebenszeit |
-
 **Kaplan–Meier-Schätzer (auch Product-Limit-Schätzer genannt).**
 
 $$\hat S(t) = \prod_{t_j \le t} \left(1 - \frac{d_j}{n_j}\right)$$
@@ -421,8 +409,9 @@ $$S(t) = 1 - \Phi\!\left(\frac{\ln t - \ln 4}{0{,}9}\right), \qquad E[D] = 4\, e
 Beobachtet wird $T_i = \min(D_i, C_i)$ mit $\delta_i = 1$ genau dann, wenn $D_i \le C_i$. Beim Fenster ist $C_i$ = Fensterlänge minus Ankunftstag (gleichverteilt), bei der festen Frist ist $C_i$ = Frist.
 Die wahre mittlere Lebenszeit ist $\int_0^\tau S(t)\,dt = \tau\,S(\tau) + E[D\,\mathbf 1(D \le \tau)]$.
 
-**Literatur (nicht eingesehen, aus dem Gedächtnis, vor jeder Zitierung im Original zu prüfen).** E. L. Kaplan, P. Meier (1958), Nonparametric estimation from incomplete observations, Journal of the American Statistical Association 53 (Seitenzahlen nicht geprüft);
-Klein, Moeschberger, Survival Analysis (Springer, 2. Auflage 2003), Kapitel zu Zensierung und Kaplan–Meier (Suchtreffer, nicht gelesen).
+**Literatur.** L. Tian (Stanford), STAT331, Unit 3, [Kaplan-Meier (KM) Estimator](https://web.stanford.edu/~lutian/coursepdf/STAT331unit3.pdf): Product-Limit-Schätzer, Greenwood-Formel, log-log-Band, mittlere Lebenszeit, Umverteilung der Gewichte Zensierter nach rechts (Efron 1967).
+G. Rodríguez (Princeton), [Non-Parametric Estimation in Survival Models](https://grodri.github.io/survival/NonParametricSurvival.pdf) (2005) und [Survival Models](https://grodri.github.io/glms/notes/c7.pdf), Abschnitt 7.2.1 (Zensierungsarten); dort wird der Schätzer Kaplan und Meier (1958) zugeschrieben.
+Die Originalarbeiten von 1958 und 1967 sind nicht selbst gelesen.
         """
     )
 
